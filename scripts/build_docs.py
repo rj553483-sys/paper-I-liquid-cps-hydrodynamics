@@ -28,7 +28,7 @@ CSS = """
     color: #64748b;
   }
   @bottom-left {
-    content: "Jacob James Rasmussen (ORCID: 0009-0009-7084-6523)";
+    content: "Jacob J. Rasmussen (ORCID: 0009-0009-7084-6523) | Release: December 24, 2026";
     font-family: 'DejaVu Sans', sans-serif;
     font-size: 7.5pt;
     color: #64748b;
@@ -228,10 +228,10 @@ def cover_letter_html(title, journal, repo, summary_bullets):
     bullets = "".join(f"<li>{b}</li>" for b in summary_bullets)
     return f"""
 <div class="journal-banner">Cover Letter — Submission to {journal}</div>
-<p><strong>Date:</strong> December 23, 2026<br/>
+<p><strong>Date:</strong> December 24, 2026<br/>
 <strong>To:</strong> Editorial Board, <em>{journal}</em><br/>
-<strong>From:</strong> Jacob James Rasmussen (ORCID: 0009-0009-7084-6523)<br/>
-Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)</p>
+<strong>From:</strong> Jacob J. Rasmussen (ORCID: 0009-0009-7084-6523)<br/>
+Independent Researcher, CVTC STEM Division (Chippewa Valley Technical College), Wisconsin, USA</p>
 <h2>Manuscript Submission</h2>
 <p>Dear Editor,</p>
 <p>Please find enclosed our original research manuscript titled <strong>&ldquo;{title}&rdquo;</strong> for consideration as a Regular Research Article in <em>{journal}</em> under the traditional subscription (no-fee) publishing model.</p>
@@ -241,7 +241,7 @@ Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Progra
 <p>All governing solvers, automated <code>pytest</code> verification suites, raw benchmark CSV/JSON datasets, and publication-grade figure generators are publicly archived in our companion repository (<code>github.com/rj553483-sys/{repo}</code>) under an open license. Every numerical value reported in the manuscript tables and figures is programmatically verified against the repository test suite.</p>
 <h3>Declarations</h3>
 <p>The author declares that this manuscript is original, has not been published previously, and is not under consideration elsewhere. No conflicts of interest exist. All physical constants and literature correlations have been audited against peer-reviewed primary sources with verified DOIs.</p>
-<p style="margin-top:16pt;">Sincerely,<br/><strong>Jacob James Rasmussen</strong><br/>ORCID: 0009-0009-7084-6523</p>
+<p style="margin-top:16pt;">Sincerely,<br/><strong>Jacob J. Rasmussen</strong><br/>ORCID: 0009-0009-7084-6523</p>
 """
 
 def highlights_html(title, journal, items):
@@ -249,7 +249,7 @@ def highlights_html(title, journal, items):
     return f"""
 <div class="journal-banner">Research Highlights — {journal}</div>
 <h1 class="paper-title" style="font-size:13.5pt;">{title}</h1>
-<div class="author-block"><span class="author-name">Jacob James Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
+<div class="author-block"><span class="author-name">Jacob J. Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
 <h2>Manuscript Highlights</h2>
 <ul>{lis}</ul>
 """
@@ -262,11 +262,11 @@ j1 = "Fusion Engineering and Design (Elsevier)"
 t1 = "First-Principles Darcy-MHD Capillary Replenishment and Parametric Irradiation Dryout Analysis for Liquid Lithium CPS Divertors"
 
 p1_main = f"""
-<div class="journal-banner">Research Article — {j1}</div>
+<div class="journal-banner">Research Article — {j1} | December 24, 2026</div>
 <h1 class="paper-title">{t1}</h1>
 <div class="author-block">
-  <span class="author-name">Jacob James Rasmussen<sup>1,2</sup></span> &nbsp;|&nbsp; ORCID: 0009-0009-7084-6523<br/>
-  <sup>1</sup>Independent Researcher, Shell Lake, WI 54871, USA &nbsp;&bull;&nbsp; <sup>2</sup>Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
+  <span class="author-name">Jacob J. Rasmussen</span> &nbsp;|&nbsp; ORCID: 0009-0009-7084-6523<br/>
+  Independent Researcher, CVTC STEM Division (Chippewa Valley Technical College), Wisconsin, USA
 </div>
 <div class="abstract-box">
   <div class="abstract-title">Abstract</div>
@@ -313,7 +313,7 @@ p1_main = f"""
 <h2>4. Physical Discussion, Peer Benchmarks &amp; Limitations</h2>
 <div class="callout"><strong>Fluid Separation Audit (Paper I vs. Paper IV):</strong> Paper I models <strong>pure liquid lithium (Li)</strong> at T<sub>op</sub> = 750.0 K using Davison (1968) correlations (&gamma;<sub>LV</sub> = 0.35916 N/m), whereas Paper IV models eutectic <strong>Pb-17Li</strong> inside enclosed breeding-blanket MHD channels (Martelli et al. 2019).</div>
 <p><strong>Non-Negligible Pore-Scale MHD Drag:</strong> Evaluating Ha<sub>p</sub> = B<sub>&perp;</sub>r<sub>p</sub>(&sigma;<sub>e</sub>/&mu;<sub>Li</sub>)<sup>1/2</sup> yields Ha<sub>p</sub> = 6.45–10.60 at B<sub>&perp;</sub> = 5.0 T (and 8.83 for COMPASS at 1.4 T), refuting the common qualitative assumption that Ha<sub>p</sub> &lt; 1 inside sub-50 &mu;m pores. MHD Lorentz drag absorbs 67–85% of the static capillary head at 5 T.</p>
-<p><strong>Direct Experimental Context &amp; Limitations:</strong> On COMPASS (Dejarnac et al. 2020 [8]), the 1 mm Mo mesh (r<sub>p</sub> = 75 &mu;m) survived 12 MW/m<sup>2</sup> and suffered dryout damage at 16–18 MW/m<sup>2</sup>, which the authors attributed to thermal-expansion bending and uplifting of the top mesh layers. Our 1D Darcy–MHD model brackets that 12–18 MW/m<sup>2</sup> window for 30–35 mm feed paths on the 45 mm module, establishing an upper hydrodynamic bound. Vapor shielding (relevant above ~750 &deg;C for Li), Rayleigh–Taylor/Kelvin–Helmholtz droplet ejection (Morgan et al. 2017 [9]), transient ELMs, and thermo-mechanical mesh deformation remain outside the 1D screening scope and require coupled 3D multiphase modeling.</p>
+<p><strong>Direct Experimental Context &amp; Limitations:</strong> Consistent with European DEMO liquid-metal divertor CPS concepts (Rindt et al. 2021 [10]) and COMPASS experiments (Dejarnac et al. 2020 [8]), the 1 mm Mo mesh (r<sub>p</sub> = 75 &mu;m) survived 12 MW/m<sup>2</sup> and suffered dryout damage at 16–18 MW/m<sup>2</sup>, which the authors attributed to thermal-expansion bending and uplifting of the top mesh layers. Our 1D Darcy–MHD model brackets that 12–18 MW/m<sup>2</sup> window for 30–35 mm feed paths on the 45 mm module, establishing an upper hydrodynamic bound. Vapor shielding (relevant above ~750 &deg;C for Li), Rayleigh–Taylor/Kelvin–Helmholtz droplet ejection (Morgan et al. 2017 [9]), transient ELMs, and thermo-mechanical mesh deformation remain outside the 1D screening scope and require coupled 3D multiphase modeling.</p>
 
 <h2>5. Conclusions</h2>
 <p>Replacing empirical exponential fits with a first-principles Darcy–MHD–vaporization balance brings Li-CPS dryout predictions directly in line with published tokamak and DEMO bounds (24.83 MW/m<sup>2</sup> pristine W-CPS; 13.55–18.44 MW/m<sup>2</sup> on COMPASS geometry). Under the stated parametric pore-compaction sensitivity hypothesis, SF = 1.50 is reached at <strong>1.52 dpa</strong> and exact dryout parity (SF = 1.00) at <strong>9.96 dpa</strong>, verified by 20 automated <code>pytest</code> checks.</p>
@@ -336,7 +336,7 @@ p1_main = f"""
 p1_supp = f"""
 <div class="journal-banner">Supplementary Information — {j1}</div>
 <h1 class="paper-title" style="font-size:14pt;">Supplementary Information: {t1}</h1>
-<div class="author-block"><span class="author-name">Jacob James Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
+<div class="author-block"><span class="author-name">Jacob J. Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
 <h2>S1. Constitutive Parameters &amp; Primary-Source Solver Constants</h2>
 <table>
   <thead><tr><th>Symbol</th><th>Description</th><th>Value</th><th>SI Units</th><th>Source / Status</th></tr></thead>
@@ -359,7 +359,7 @@ p1_supp = f"""
 p1_ledger = f"""
 <div class="journal-banner">Figure &amp; Table Ledger — {j1}</div>
 <h1 class="paper-title" style="font-size:14pt;">Figure &amp; Table Ledger: Paper I (Liquid Li CPS)</h1>
-<div class="author-block"><span class="author-name">Jacob James Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
+<div class="author-block"><span class="author-name">Jacob J. Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
 <table>
   <thead><tr><th>Artifact</th><th>File Path</th><th>Format / Resolution</th><th>Verified Key Values</th></tr></thead>
   <tbody>

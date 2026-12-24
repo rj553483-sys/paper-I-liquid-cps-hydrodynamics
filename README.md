@@ -3,7 +3,7 @@
 [![Liquid CPS Hydrodynamics Verification CI](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml)
 [![Tests](https://img.shields.io/badge/pytest-20%2F20-brightgreen)](tests/)
 [![License: MIT / CC BY 4.0](https://img.shields.io/badge/license-MIT%20%7C%20CC%20BY%204.0-blue)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25610732.svg)](https://doi.org/10.5281/zenodo.25610732)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25610732.svg)](https://doi.org/10.5281/zenodo.25610732) | Concept DOI: [`10.5281/zenodo.25610731`](https://doi.org/10.5281/zenodo.25610731)
 
 > **Scope & Modeling Status (Tier 2 — First-Principles 1D Darcy–MHD Screening Model):** This repository implements a deterministic, first-principles 1D capillary-replenishment model coupling Davison (1968) liquid-lithium thermophysical correlations, Kozeny–Carman porous-media permeability, Young–Laplace capillary pressure, transverse MHD Lorentz drag, and latent-heat vaporization balance. Irradiation-driven pore compaction $r_p(D)$ is explicitly treated as a **parametric sensitivity hypothesis** (not calibrated to irradiated-CPS measurements; published bulk tungsten neutron-cavity data such as Klimenkov et al. 2016 are at 1.6 dpa). This is a 1D screening solver, not a 3D multiphase CFD or pore-scale simulation; vapor shielding, Rayleigh–Taylor/Kelvin–Helmholtz droplet ejection, ELM transients, and thermal-expansion mesh deformation (the mechanism observed in COMPASS by Dejarnac et al. 2020) are outside its scope.
 
@@ -68,6 +68,6 @@ pytest -v                         # 20/20 tests passing
 - Pitts, R. A. et al. (2019), *Nucl. Mater. Energy* 20, 100696 — doi:10.1016/j.nme.2019.100696
 
 ## Artifact Policy & Licensing
-- **Generated binaries:** compiled `docs/*.pdf` and 300-DPI PNGs are intentionally untracked (`.gitignore`).
+- **Generated binaries:** the primary manuscript PDF (`docs/Main_Manuscript.pdf`) is tracked with embedded vector figures; auxiliary PDFs and 300-DPI PNGs remain untracked (`.gitignore`).
 - **Licensing:** MIT for code (`LICENSE`); CC BY 4.0 for manuscript prose, tables, and figures.
 - **Citation:** see `CITATION.cff` (ORCID `0009-0009-7084-6523`).
