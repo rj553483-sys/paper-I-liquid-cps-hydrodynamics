@@ -1,0 +1,140 @@
+{
+  "schema_version": "peer_benchmarks.v1",
+  "repository": "rj553483-sys/paper-I-liquid-cps-hydrodynamics",
+  "purpose": "Publicly published, peer-reviewed reference points for liquid-metal capillary porous system (CPS) plasma-facing components, lithium thermophysical properties, and neutron-irradiated tungsten microstructure. Used by tests/test_peer_benchmarks.py to place the Paper I screening solver against published experimental and design bounds. Reference points only: none of these sources measured the Paper I dpa-dependent pore-compaction, permeability or dryout curves, so no entry is a direct validation of the solver.",
+  "verification": "Bibliographic metadata checked against Crossref/DOI registration metadata on 2026-12-24. Numeric values transcribed from the publisher abstract or the open-access full text (noted per entry). No values were estimated or interpolated.",
+  "sources": {
+    "dejarnac_2020": {
+      "citation": "R. Dejarnac et al., Overview of power exhaust experiments in the COMPASS divertor with liquid metals, Nuclear Materials and Energy 25, 100801 (2020)",
+      "doi": "10.1016/j.nme.2020.100801",
+      "url": "https://doi.org/10.1016/j.nme.2020.100801",
+      "value_source": "Open-access full text (Ghent University repository copy, https://biblio.ugent.be/publication/8701249/file/8701255.pdf)"
+    },
+    "morgan_2017": {
+      "citation": "T. W. Morgan, A. Vertkov, K. Bystrov, I. Lyublinski, J. W. Genuit, G. Mazzitelli, Power handling of a liquid-metal based CPS structure under high steady-state heat and particle fluxes, Nuclear Materials and Energy 12, 210-215 (2017)",
+      "doi": "10.1016/j.nme.2017.01.017",
+      "url": "https://doi.org/10.1016/j.nme.2017.01.017",
+      "value_source": "Publisher abstract and highlights (https://www.sciencedirect.com/science/article/pii/S2352179116301454)"
+    },
+    "rindt_2021": {
+      "citation": "P. Rindt, J. L. van den Eijnden, T. W. Morgan, N. J. Lopes Cardozo, Conceptual design of a liquid-metal divertor for the European DEMO, Fusion Engineering and Design 173, 112812 (2021)",
+      "doi": "10.1016/j.fusengdes.2021.112812",
+      "url": "https://doi.org/10.1016/j.fusengdes.2021.112812",
+      "value_source": "Open-access full text (TU/e repository, https://pure.tue.nl/ws/files/182502645/1_s2.0_S0920379621005883_main.pdf)"
+    },
+    "lyublinski_2015": {
+      "citation": "I. Lyublinski, A. Vertkov, S. Mirnov, V. Lazarev, Protection of tokamak plasma facing components by a capillary porous system with lithium, Journal of Nuclear Materials 463, 1156-1159 (2015)",
+      "doi": "10.1016/j.jnucmat.2014.12.017",
+      "url": "https://doi.org/10.1016/j.jnucmat.2014.12.017",
+      "value_source": "Publisher abstract (qualitative only; no numeric benchmark extracted)"
+    },
+    "tabares_2016": {
+      "citation": "F. L. Tabares, Present status of liquid metal research for a fusion reactor, Plasma Physics and Controlled Fusion 58, 014014 (2016)",
+      "doi": "10.1088/0741-3335/58/1/014014",
+      "url": "https://doi.org/10.1088/0741-3335/58/1/014014",
+      "value_source": "Publisher abstract (qualitative review; no numeric benchmark extracted)"
+    },
+    "davison_1968": {
+      "citation": "H. W. Davison, Compilation of thermophysical properties of liquid lithium, NASA Technical Note NASA TN D-4650 (1968)",
+      "doi": null,
+      "url": "https://ntrs.nasa.gov/citations/19680018893",
+      "value_source": "NASA NTRS full text, Eq. (6): sigma = 0.447 - 1.07e-4*T - 1.35e-8*T^2 (N/m, T in K), correlated with standard deviation +/-1.9% over 460 K to about 1300 K"
+    },
+    "klimenkov_2016": {
+      "citation": "M. Klimenkov et al., Effect of neutron irradiation on the microstructure of tungsten, Nuclear Materials and Energy 9, 480-483 (2016)",
+      "doi": "10.1016/j.nme.2016.09.010",
+      "url": "https://doi.org/10.1016/j.nme.2016.09.010",
+      "value_source": "Open-access full text (Oxford University Research Archive copy)"
+    }
+  },
+  "cps_heat_flux_and_geometry_points": [
+    {
+      "id": "dejarnac2020_li_undamaged",
+      "source": "dejarnac_2020",
+      "kind": "tokamak_experiment",
+      "device": "COMPASS divertor, CPS liquid-metal divertor module",
+      "liquid_metal": "Li",
+      "cps_material": "Mo mesh, wire diameter 100 um, mesh thickness 1 mm",
+      "pore_radius_um": 75,
+      "max_undamaged_perpendicular_inter_elm_steady_heat_flux_MW_m2": 12,
+      "elm_relative_energy_percent_approx": 3,
+      "elm_local_peak_energy_fluence_kJ_m2_approx": 15,
+      "note": "No damage of the capillary mesh and no droplets directly ejected from the mesh top surface up to 12 MW/m2."
+    },
+    {
+      "id": "dejarnac2020_li_damaged",
+      "source": "dejarnac_2020",
+      "kind": "tokamak_experiment",
+      "device": "COMPASS divertor, CPS liquid-metal divertor module",
+      "liquid_metal": "Li",
+      "pore_radius_um": 75,
+      "damaged_heat_flux_range_MW_m2": [
+        16,
+        18
+      ],
+      "note": "Li CPS mesh damaged at 16-18 MW/m2; mesh dry-out most probably caused by bending/uplifting of the top Mo mesh layers from thermal expansion, with loss of wetting and cooling. Summary text says 16-18, body text says 17-18 MW/m2."
+    },
+    {
+      "id": "dejarnac2020_lisn_undamaged",
+      "source": "dejarnac_2020",
+      "kind": "tokamak_experiment",
+      "device": "COMPASS divertor, CPS liquid-metal divertor module",
+      "liquid_metal": "LiSn alloy",
+      "pore_radius_um": 75,
+      "max_undamaged_perpendicular_inter_elm_steady_heat_flux_MW_m2": 12,
+      "note": "LiSn module not exposed above 12 MW/m2; no damage."
+    },
+    {
+      "id": "morgan2017_sn_pilot_psi",
+      "source": "morgan_2017",
+      "kind": "linear_plasma_experiment_plus_fem",
+      "device": "Pilot-PSI (He plasma)",
+      "liquid_metal": "Sn",
+      "cps_material": "W-CPS felt",
+      "pore_size_um_approx": 40,
+      "max_exposure_heat_flux_MW_m2": 18.1,
+      "fem_demo_extrapolation_heat_flux_MW_m2_approx": 20,
+      "note": "No damage to mesh nor loss of wetting; no droplets, in agreement with calculated Rayleigh-Taylor and Kelvin-Helmholtz instability thresholds for the small pore size."
+    },
+    {
+      "id": "rindt2021_sn_demo_design",
+      "source": "rindt_2021",
+      "kind": "design_fem_study",
+      "device": "EU-DEMO liquid-metal divertor concept",
+      "liquid_metal": "Sn",
+      "cps_material": "3D-printed porous tungsten armor",
+      "max_steady_state_heat_load_MW_m2": 26.5,
+      "max_steady_state_with_safety_margin_1_4_MW_m2": 18.9,
+      "safety_margin": 1.4,
+      "cps_thickness_for_max_steady_state_mm": 1.9,
+      "cps_3mm_slow_transient_capability_MW_m2_lower_bound": 80,
+      "cps_3mm_steady_state_capability_MW_m2": 18,
+      "recommended_channel_width_um_below": 50,
+      "note": "Design limits set by cooling-pipe onset of nucleate boiling / yield stress and Sn surface temperature, with vapor shielding during slow transients; not a measured CPS dryout flux."
+    }
+  ],
+  "lithium_surface_tension": {
+    "source": "davison_1968",
+    "correlation": "sigma(T) = A - B*T - C*T^2",
+    "A_N_m": 0.447,
+    "B_N_m_K": 0.000107,
+    "C_N_m_K2": 1.35e-8,
+    "valid_range_K": [
+      460,
+      1300
+    ],
+    "standard_deviation_percent": 1.9
+  },
+  "neutron_irradiated_tungsten": {
+    "source": "klimenkov_2016",
+    "irradiation": "HFR Petten, 900 degC",
+    "damage_dpa": 1.6,
+    "cavity_diameter_nm_range": [
+      4,
+      14
+    ],
+    "cavity_volumetric_density_percent_polycrystalline": 0.45,
+    "cavity_volumetric_density_percent_single_crystal": 0.33,
+    "note": "Bulk tungsten void swelling at 1.6 dpa; not a measurement of pore-size change in a CPS mesh."
+  }
+}

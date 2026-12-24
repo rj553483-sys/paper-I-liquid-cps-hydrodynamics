@@ -1,7 +1,7 @@
 # Paper I — Predicting Fast-Neutron Permeability Decay and Thermal Dryout Thresholds in Liquid Lithium Capillary Porous Systems
 
 ![Target Journal](https://img.shields.io/badge/Target%20Journal-Fusion%20Engineering%20%26%20Design-1d4ed8)
-![Tests](https://img.shields.io/badge/pytest-11%2F11%20passing-0f766e)
+![Tests](https://img.shields.io/badge/pytest-19%2F19%20passing-0f766e)
 ![Fluid](https://img.shields.io/badge/Working%20Fluid-Pure%20Liquid%20Li-0f172a)
 ![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
 [![CI](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml)
@@ -42,7 +42,7 @@ $$K(D) = K_0\left[1 - f_k\frac{1 - e^{-\beta_k D}}{1 - e^{-20\beta_k}}\right], \
 pip install -r requirements.txt
 pip install -e . --no-deps           # editable install of the src/ package (pyproject.toml)
 python -m src.constants_loader        # shared-constants schema + solver-parameter consistency report
-python -m pytest -v                             # 11/11 automated unit tests
+python -m pytest -v                             # 19/19 automated unit tests
 python3 src/solver.py                 # Regenerate CSV & JSON benchmark data
 python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
 pip install weasyprint                # PDF build dependency
@@ -60,6 +60,8 @@ python3 scripts/build_docs.py         # Rebuild journal-grade docs/*.pdf deliver
 
 > **Binary artifacts:** The repository tracks the vector SVG figures. The 300-DPI PNG figures and the `docs/*.pdf` deliverables are generated locally with the commands above (`scripts/build_docs.py` embeds the committed SVG figures) and are included in the accompanying release archive.
 
+- `data/peer_benchmarks.json` — Published peer-reviewed reference fixtures (Dejarnac et al. 2020 COMPASS Li/LiSn CPS; Morgan et al. 2017 Pilot-PSI Sn CPS; Rindt et al. 2021 EU-DEMO Sn CPS design; Davison 1968 Li surface-tension correlation; Klimenkov et al. 2016 neutron-irradiated W), each with DOI/URL and value source
+- `tests/test_peer_benchmarks.py` — 8 comparison tests placing the solver against those published bounds (context checks, not experimental validation)
 - `pyproject.toml` — packaging metadata (setuptools, Python >= 3.10, CI baseline 3.12) enabling `pip install -e .`
 - `src/constants_loader.py`, `tests/test_shared_constants.py` — shared-constants schema and solver-parameter consistency checks
 - `.gitignore` — ignores caches, virtual environments, and locally generated `docs/*.pdf` and `figures/*_300dpi.png`

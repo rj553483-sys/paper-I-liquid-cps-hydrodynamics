@@ -1,5 +1,12 @@
 # Changelog
 
+## Peer-Reviewed Benchmark Fixtures — 2026-12-24
+
+- Added `data/peer_benchmarks.json`: published CPS heat-flux and pore-geometry reference points from Dejarnac et al. (2020, NME 25, 100801, doi:10.1016/j.nme.2020.100801), Morgan et al. (2017, NME 12, 210-215, doi:10.1016/j.nme.2017.01.017) and Rindt et al. (2021, FED 173, 112812, doi:10.1016/j.fusengdes.2021.112812); the Davison (1968, NASA TN D-4650) liquid-Li surface-tension correlation; and Klimenkov et al. (2016, NME 9, 480-483, doi:10.1016/j.nme.2016.09.010) neutron-irradiated tungsten cavity data. Values were transcribed from publisher abstracts or open-access full texts; nothing was estimated.
+- Added `tests/test_peer_benchmarks.py` (8 tests). These are context/comparison checks against published bounds, not experimental validation. They record that the 15.0 MW/m^2 baseline lies between the COMPASS Li CPS undamaged level (12 MW/m^2) and its damage range (16-18 MW/m^2); that the pristine model dryout flux (41.50 MW/m^2) exceeds every published CPS heat-flux point in the fixture; that gamma_LV = 0.350 N/m matches the Davison correlation near 821 K (the code comment says 573 K and the manuscript says ~750 K); and that the implemented dryout curve is an independent exponential in dpa.
+- README pytest badge and command comment updated from 11/11 to 19/19.
+- No solver, physics, or numerical result was changed.
+
 ## Repository Metadata Polish - 2026-12-24
 
 - Added live GitHub Actions CI badge to `README.md`.
