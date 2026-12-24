@@ -3,6 +3,7 @@
 [![Liquid CPS Hydrodynamics Verification CI](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml)
 [![Tests](https://img.shields.io/badge/pytest-20%2F20-brightgreen)](tests/)
 [![License: MIT / CC BY 4.0](https://img.shields.io/badge/license-MIT%20%7C%20CC%20BY%204.0-blue)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25610732.svg)](https://doi.org/10.5281/zenodo.25610732)
 
 > **Scope & Modeling Status (Tier 2 — First-Principles 1D Darcy–MHD Screening Model):** This repository implements a deterministic, first-principles 1D capillary-replenishment model coupling Davison (1968) liquid-lithium thermophysical correlations, Kozeny–Carman porous-media permeability, Young–Laplace capillary pressure, transverse MHD Lorentz drag, and latent-heat vaporization balance. Irradiation-driven pore compaction $r_p(D)$ is explicitly treated as a **parametric sensitivity hypothesis** (not calibrated to irradiated-CPS measurements; published bulk tungsten neutron-cavity data such as Klimenkov et al. 2016 are at 1.6 dpa). This is a 1D screening solver, not a 3D multiphase CFD or pore-scale simulation; vapor shielding, Rayleigh–Taylor/Kelvin–Helmholtz droplet ejection, ELM transients, and thermal-expansion mesh deformation (the mechanism observed in COMPASS by Dejarnac et al. 2020) are outside its scope.
 

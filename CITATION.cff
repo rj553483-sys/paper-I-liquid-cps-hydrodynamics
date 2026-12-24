@@ -9,3 +9,11 @@ version: "2.1.0"
 date-released: "2026-12-24"
 license: MIT
 repository-code: "https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics"
+doi: "10.5281/zenodo.25610732"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25610732"
+    description: "Zenodo archive of version 2.1.0 (this version)"
+  - type: doi
+    value: "10.5281/zenodo.25610731"
+    description: "Zenodo concept DOI (all versions)"
