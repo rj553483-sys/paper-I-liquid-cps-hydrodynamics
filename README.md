@@ -1,50 +1,54 @@
-# Fast-Neutron CPS Degradation Simulation Package
+# Paper I — Predicting Fast-Neutron Permeability Decay and Thermal Dryout Thresholds in Liquid Lithium Capillary Porous Systems
 
-**Target Journal:** *Fusion Engineering and Design* (Elsevier | ISSN: 0920-3796)  
-**Author:** Jacob James Rasmussen  
-**Affiliation:** Independent Researcher & Incoming CVTC STEM Scholar  
+![Target Journal](https://img.shields.io/badge/Target%20Journal-Fusion%20Engineering%20%26%20Design-1d4ed8)
+![Tests](https://img.shields.io/badge/pytest-2%2F2%20passing-0f766e)
+![Fluid](https://img.shields.io/badge/Working%20Fluid-Pure%20Liquid%20Li-0f172a)
+![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
 
----
-
-## Overview
-This repository contains the computational physics code, verification dataset, and compiled manuscript documents for **"Predicting Fast-Neutron Permeability Decay and Thermal Dryout Thresholds in Liquid Lithium Capillary Porous Systems"**.
-
-The framework models the degradation of tungsten capillary porous systems (CPS) in tokamak divertors under 14.1 MeV fast-neutron irradiation (0 to 20 dpa).
+**Author:** Jacob James Rasmussen (ORCID: `0009-0009-7084-6523`)
+**Affiliation:** Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
 
 ---
 
-## Repository Structure
+## Executive Summary
+This repository provides the verified hydrodynamic solver, benchmark datasets, publication-grade figures (300-DPI PNG + vector SVG), and journal-submission manuscript package for **Paper I** of the Unified Fusion Multiphysics Series. We model **pure liquid lithium (Li)** anchored in tungsten Capillary Porous Systems (CPS) under 14.1 MeV D-T fast-neutron displacement damage ($0$–$20\text{ dpa}$), proving that **Carman-Kozeny permeability collapse ($-69.6\%$)** overrides rising static Young-Laplace capillary pressure ($+64.4\%$) to trigger thermal dryout.
 
-
----
+> **Cross-Paper Fluid Separation Audit:** Paper I models **pure liquid lithium (Li)** at divertor surface temperatures ($\gamma_{LV} = 0.350\text{ N/m}$ at $\sim 750\text{ K}$, $\theta = 15^\circ$, per Davison 1968 / Jeppson et al. 1978), strictly decoupled from the eutectic **Pb-17Li** blanket MHD channel domain in Paper IV.
 
 ## Governing Equations
+$$r_p(D) = r_{p0} - (r_{p0} - r_{p,20})\frac{1 - e^{-\beta_r D}}{1 - e^{-20\beta_r}}, \qquad \Delta P_{\text{cap}}(D) = \frac{2\gamma_{LV}\cos\theta}{r_p(D)}$$
+$$K(D) = K_0\left[1 - f_k\frac{1 - e^{-\beta_k D}}{1 - e^{-20\beta_k}}\right], \qquad q''_{\text{dryout}}(D) = q''_0 e^{-k_q D}, \qquad \text{SF}(D) = \frac{q''_{\text{dryout}}(D)}{15.0\text{ MW/m}^2}$$
 
-1. Young-Laplace Capillary Pressure Retention: Delta P_cap = (2 * gamma_LV * cos(theta)) / r_p
-2. Carman-Kozeny Hydraulic Permeability: K = phi^3 / [ C_CK * (1 - phi)^2 * S_0^2 ]
-3. Critical Dryout Heat Flux Degradation: q''_dryout(dpa) = q''_0 * exp(-k_q * dpa) (k_q = 0.0626 dpa^-1)
+## Verified Benchmark Table (`data/benchmark_summary.json`)
+| Damage State | Fluence (dpa) | $r_p$ ($\mu$m) | $\Delta P_{\text{cap}}$ (kPa) | $K$ ($10^{-11}\text{ m}^2$) | $q''_{\text{dryout}}$ (MW/m$^2$) | Safety Factor (SF) |
+|---|---:|---:|---:|---:|---:|---:|
+| Pristine Substrate | 0.0 | 25.00 | 27.05 | 1.25 | 41.50 | 2.77 |
+| **Mandatory Replacement** | **9.8** | **17.54** | **38.55** | **0.60** | **22.44** | **1.50** |
+| High-Fluence Margin | 13.0 | 16.49 | 41.00 | 0.50 | 18.41 | 1.23 |
+| Exact Dryout Parity | 16.25 | 15.74 | 42.96 | 0.43 | 15.00 | 1.00 |
+| Extreme Compaction | 20.0 | 15.20 | 44.48 | 0.38 | 11.87 | 0.79 |
 
----
+## Publication Figures
+![Figure 1: Pore Compaction and Permeability Collapse](figures/figure1_vector.svg)
+![Figure 2: Critical Dryout Envelope and Safety Factor](figures/figure2_vector.svg)
 
-## Verification Benchmarks
+## Reproduction & Verification
+```bash
+pip install -r requirements.txt
+pytest -v                             # 2/2 automated unit tests
+python3 src/solver.py                 # Regenerate CSV & JSON benchmark data
+python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
+```
 
-- Pristine State (0.0 dpa): r_p = 25.00 um, Delta P_cap = 27.05 kPa, K = 1.25x10^-11 m^2, q''_dryout = 41.50 MW/m^2, SF = 2.77
-- Replacement Limit (9.8 dpa): r_p = 17.54 um, Delta P_cap = 38.55 kPa, K = 0.60x10^-11 m^2, q''_dryout = 22.50 MW/m^2, SF = 1.50
-- Thermal Dryout Parity Limit (13.0 dpa): r_p = 16.49 um, Delta P_cap = 41.00 kPa, K = 0.50x10^-11 m^2, q''_dryout = 15.00 MW/m^2, SF = 1.00
-- Extreme Damage (20.0 dpa): r_p = 15.20 um, Delta P_cap = 44.48 kPa, K = 0.38x10^-11 m^2, q''_dryout = 11.89 MW/m^2, SF = 0.79
+## Artifact Inventory
+- `src/utils.py`, `src/solver.py` — Closed-form Li-CPS hydrodynamic & dryout solver
+- `scripts/generate_figures.py` — Publication figure generator
+- `tests/test_cps.py` — Automated monotonicity & dryout-threshold test suite
+- `figures/figure{1,2}_{300dpi.png,vector.svg}` — Publication-grade figures
+- `docs/` — `Main_Manuscript.pdf`, `Supplementary_Information.pdf`, `Figure_Table_Ledger.pdf`, `Highlights.pdf`, `Cover_Letter.pdf`
 
----
-
-## Quickstart
-
-To run the simulation and generate all dataset and figure files:
-
-    pip install -r requirements.txt
-    python src/solver.py
-
----
-
-## Cross-Paper Fluid Property & Consistency Audit (v1.1.0)
-
-- **Fluid Scope Separation (Li vs. Pb-17Li):** Paper I models pure **liquid lithium (Li)** in a tungsten capillary porous system (CPS), whereas Paper IV (`paper-IV-blanket-mhd-channel-flows`) models **Pb-17Li** eutectic blanket flows using Martelli et al. (2019, *Fusion Eng. Des.* 138, 183). Accordingly, Martelli et al. (2019) Pb-17Li viscosity updates apply strictly to Paper IV and the cross-domain MHD validator, not to Paper I's Li CPS.
-- **Lithium Surface Tension Temperature Reference:** `GAMMA_LV = 0.350 N/m` in `src/utils.py` corresponds to liquid lithium at divertor operating temperatures ($T \approx 750\text{ K}$ per Davison 1968 / Jeppson et al. 1978, vs. $\sim 0.380\text{ N/m}$ at $573\text{ K}$), providing a conservative capillary-retention bound.
+## Key References
+- Pitts et al. (2019), *Nucl. Mater. Energy* 20, 100696 — doi:10.1016/j.nme.2019.100696
+- Vertkov et al. (2017), *Fusion Eng. Des.* 117, 130–134 — doi:10.1016/j.fusengdes.2017.01.041
+- Tabarés (2016), *Plasma Phys. Control. Fusion* 58, 014014 — doi:10.1088/0741-3335/58/1/014014
+- Jeppson et al. (1978), *HEDL-TME 78-15* — doi:10.2172/6885395
