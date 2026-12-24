@@ -1,0 +1,21 @@
+{
+  "title": "paper-I-liquid-cps-hydrodynamics: Liquid Lithium Capillary Porous System Hydrodynamics",
+  "description": "<p>Screening-model solver, verification tests, data, and figures for fast-neutron permeability decay and thermal dryout thresholds in liquid lithium capillary porous systems.</p>",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rasmussen, Jacob James",
+      "affiliation": "Chippewa Valley Technical College (STEM Division)",
+      "orcid": "0009-0009-7084-6523"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "fusion energy",
+    "liquid lithium",
+    "capillary porous system",
+    "plasma-facing components",
+    "hydrodynamics"
+  ],
+  "access_right": "open"
+}

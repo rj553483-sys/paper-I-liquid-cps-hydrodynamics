@@ -1,9 +1,10 @@
 # Paper I — Predicting Fast-Neutron Permeability Decay and Thermal Dryout Thresholds in Liquid Lithium Capillary Porous Systems
 
 ![Target Journal](https://img.shields.io/badge/Target%20Journal-Fusion%20Engineering%20%26%20Design-1d4ed8)
-![Tests](https://img.shields.io/badge/pytest-7%2F7%20passing-0f766e)
+![Tests](https://img.shields.io/badge/pytest-11%2F11%20passing-0f766e)
 ![Fluid](https://img.shields.io/badge/Working%20Fluid-Pure%20Liquid%20Li-0f172a)
 ![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
+[![CI](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml)
 
 **Author:** Jacob James Rasmussen (ORCID: `0009-0009-7084-6523`)
 **Affiliation:** Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
@@ -41,7 +42,7 @@ $$K(D) = K_0\left[1 - f_k\frac{1 - e^{-\beta_k D}}{1 - e^{-20\beta_k}}\right], \
 pip install -r requirements.txt
 pip install -e . --no-deps           # editable install of the src/ package (pyproject.toml)
 python -m src.constants_loader        # shared-constants schema + solver-parameter consistency report
-python -m pytest -v                             # 7/7 automated unit tests
+python -m pytest -v                             # 11/11 automated unit tests
 python3 src/solver.py                 # Regenerate CSV & JSON benchmark data
 python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
 pip install weasyprint                # PDF build dependency
