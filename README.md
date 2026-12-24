@@ -41,3 +41,10 @@ To run the simulation and generate all dataset and figure files:
 
     pip install -r requirements.txt
     python src/solver.py
+
+---
+
+## Cross-Paper Fluid Property & Consistency Audit (v1.1.0)
+
+- **Fluid Scope Separation (Li vs. Pb-17Li):** Paper I models pure **liquid lithium (Li)** in a tungsten capillary porous system (CPS), whereas Paper IV (`paper-IV-blanket-mhd-channel-flows`) models **Pb-17Li** eutectic blanket flows using Martelli et al. (2019, *Fusion Eng. Des.* 138, 183). Accordingly, Martelli et al. (2019) Pb-17Li viscosity updates apply strictly to Paper IV and the cross-domain MHD validator, not to Paper I's Li CPS.
+- **Lithium Surface Tension Temperature Reference:** `GAMMA_LV = 0.350 N/m` in `src/utils.py` corresponds to liquid lithium at divertor operating temperatures ($T \approx 750\text{ K}$ per Davison 1968 / Jeppson et al. 1978, vs. $\sim 0.380\text{ N/m}$ at $573\text{ K}$), providing a conservative capillary-retention bound.
