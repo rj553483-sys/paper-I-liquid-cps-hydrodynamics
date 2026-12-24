@@ -231,7 +231,7 @@ def cover_letter_html(title, journal, repo, summary_bullets):
 <p><strong>Date:</strong> December 24, 2026<br/>
 <strong>To:</strong> Editorial Board, <em>{journal}</em><br/>
 <strong>From:</strong> Jacob J. Rasmussen (ORCID: 0009-0009-7084-6523)<br/>
-Independent Researcher, CVTC STEM Division (Chippewa Valley Technical College), Wisconsin, USA</p>
+Independent Researcher, Wisconsin, USA</p>
 <h2>Manuscript Submission</h2>
 <p>Dear Editor,</p>
 <p>Please find enclosed our original research manuscript titled <strong>&ldquo;{title}&rdquo;</strong> for consideration as a Regular Research Article in <em>{journal}</em> under the traditional subscription (no-fee) publishing model.</p>
@@ -266,7 +266,7 @@ p1_main = f"""
 <h1 class="paper-title">{t1}</h1>
 <div class="author-block">
   <span class="author-name">Jacob J. Rasmussen</span> &nbsp;|&nbsp; ORCID: 0009-0009-7084-6523<br/>
-  Independent Researcher, CVTC STEM Division (Chippewa Valley Technical College), Wisconsin, USA
+  Independent Researcher, Wisconsin, USA
 </div>
 <div class="abstract-box">
   <div class="abstract-title">Abstract</div>
@@ -286,8 +286,8 @@ p1_main = f"""
 <div class="eq-block"><div class="eq-math">K(r<sub>p</sub>, &varepsilon;) = &varepsilon; r<sub>p</sub><sup>2</sup> / (4 k<sub>K</sub>), &nbsp;&nbsp;&nbsp; &Delta;P<sub>cap</sub> = [2 &gamma;<sub>LV</sub>(T) cos(&theta;)] / r<sub>p</sub></div><div class="eq-num">(2)</div></div>
 <p>Transverse MHD drag in the porous matrix yields a self-consistent pressure partition with porous Hartmann parameter Ha<sub>K</sub><sup>2</sup> = K&sigma;<sub>e</sub>B<sub>&perp;</sub><sup>2</sup>/(&mu;<sub>Li</sub>&varepsilon;):</p>
 <div class="eq-block"><div class="eq-math">&Delta;P<sub>mhd</sub> = &Delta;P<sub>cap</sub> &middot; Ha<sub>K</sub><sup>2</sup> / (1 + Ha<sub>K</sub><sup>2</sup>), &nbsp;&nbsp;&nbsp; Ha<sub>p</sub> = B<sub>&perp;</sub> r<sub>p</sub> (&sigma;<sub>e</sub>/&mu;<sub>Li</sub>)<sup>1/2</sup></div><div class="eq-num">(3)</div></div>
-<p>Coupling lateral Darcy–MHD replenishment through wick thickness &delta;<sub>wick</sub> = 2.0 mm over feed half-length L<sub>wick</sub> = 15.0 mm (effective flow length L<sub>eff</sub> = L<sub>wick</sub>/2) with latent-heat vaporization gives the critical dryout heat flux and safety factor against q&Prime;<sub>base</sub> = 15.0 MW/m<sup>2</sup>:</p>
-<div class="eq-block"><div class="eq-math">q&Prime;<sub>dryout</sub> = (&delta;<sub>wick</sub> / L<sub>wick</sub>) &middot; &rho;<sub>Li</sub> h<sub>fg</sub> (K / &mu;<sub>Li</sub>) (&Delta;P<sub>cap</sub> &minus; &Delta;P<sub>mhd</sub>) / (L<sub>wick</sub> / 2), &nbsp;&nbsp;&nbsp; SF = q&Prime;<sub>dryout</sub> / q&Prime;<sub>base</sub></div><div class="eq-num">(4)</div></div>
+<p>Coupling lateral Darcy–MHD replenishment through wick thickness &delta;<sub>wick</sub> = 2.0 mm over feed half-length L<sub>wick</sub> = 15.0 mm with latent-heat vaporization gives the critical dryout heat flux and safety factor against q&Prime;<sub>base</sub> = 15.0 MW/m<sup>2</sup>. The Darcy velocity uses the effective flow path L<sub>eff</sub> = L<sub>wick</sub>/2 (the mean distance travelled by liquid that evaporates uniformly along the feed half-length), and the solver <code>calc_darcy_dryout_heat_flux</code> in <code>src/utils.py</code> divides by L<sub>eff</sub> exactly once:</p>
+<div class="eq-block"><div class="eq-math">q&Prime;<sub>dryout</sub> = (&delta;<sub>wick</sub> / L<sub>wick</sub>) &middot; &rho;<sub>Li</sub> h<sub>fg</sub> (K / &mu;<sub>Li</sub>) (&Delta;P<sub>cap</sub> &minus; &Delta;P<sub>mhd</sub>) / L<sub>eff</sub>, &nbsp;&nbsp;&nbsp; L<sub>eff</sub> = L<sub>wick</sub> / 2, &nbsp;&nbsp;&nbsp; SF = q&Prime;<sub>dryout</sub> / q&Prime;<sub>base</sub></div><div class="eq-num">(4)</div></div>
 
 <h2>3. Computed Benchmark Results &amp; Peer Validation</h2>
 <table>
