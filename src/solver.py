@@ -1,5 +1,15 @@
+"""Paper I Li-CPS hydrodynamic & dryout solver: regenerates data/raw_simulation_data.csv
+and data/benchmark_summary.json.
+
+Figure policy: this solver does NOT write figures by default. The committed
+figures/*_vector.svg are produced solely by scripts/generate_figures.py (the single
+deterministic figure builder). The legacy diagnostic plots kept below can only be
+written with the explicit flag ``--write-figures``, and then only to a scratch
+directory (default ``scratch/solver_figures/``, git-ignored), never to figures/.
+"""
 import os
 import sys
+import argparse
 import json
 import numpy as np
 import pandas as pd
@@ -13,7 +23,8 @@ from utils import (
     calc_dryout_heat_flux, calc_safety_factor
 )
 
-def run_simulation(num_points=500):
+def run_simulation(num_points=500, figure_dir=None):
+    """Run the solver and write CSV/JSON data. Diagnostic figures are written only if figure_dir is given."""
     dpa = np.linspace(0, 20, num_points)
     
     r_p = calc_pore_radius(dpa)
@@ -85,6 +96,15 @@ def run_simulation(num_points=500):
     with open(os.path.join(data_dir, 'benchmark_summary.json'), 'w') as f:
         json.dump(summary, f, indent=4)
     
+    if figure_dir is not None:
+        write_diagnostic_figures(figure_dir, dpa, r_p, delta_P_cap, K, q_dryout)
+
+    print("Simulation run completed.")
+
+def write_diagnostic_figures(figure_dir, dpa, r_p, delta_P_cap, K, q_dryout):
+    """Legacy solver-side diagnostic plots (NOT the committed publication figures)."""
+    os.makedirs(figure_dir, exist_ok=True)
+    fig_dir = figure_dir
     # Figure 1
     fig, ax1 = plt.subplots(figsize=(8, 4.5), dpi=300)
     color_navy = '#0f172a'
@@ -142,7 +162,24 @@ def run_simulation(num_points=500):
     plt.savefig(os.path.join(fig_dir, 'figure2_300dpi.png'), bbox_inches='tight')
     plt.savefig(os.path.join(fig_dir, 'figure2_vector.svg'), bbox_inches='tight')
     plt.close()
-    print("Simulation run completed.")
+
 
 if __name__ == '__main__':
-    run_simulation()
+    parser = argparse.ArgumentParser(description="Paper I Li-CPS solver (writes CSV/JSON data only by default).")
+    parser.add_argument('--write-figures', action='store_true',
+                        help='also write legacy diagnostic plots to a scratch directory (never figures/)')
+    parser.add_argument('--figure-dir', default=None,
+                        help='scratch directory for --write-figures (default: scratch/solver_figures)')
+    args = parser.parse_args()
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    committed_fig_dir = os.path.join(root_dir, 'figures')
+    fig_out = None
+    if args.write_figures:
+        fig_out = os.path.abspath(args.figure_dir or os.path.join(root_dir, 'scratch', 'solver_figures'))
+        if os.path.commonpath([fig_out, committed_fig_dir]) == committed_fig_dir:
+            parser.error('refusing to write into committed figures/; use scripts/generate_figures.py')
+    elif args.figure_dir is not None:
+        parser.error('--figure-dir requires --write-figures')
+    run_simulation(figure_dir=fig_out)
+    if fig_out is not None:
+        print(f"Legacy diagnostic plots written to {fig_out} (committed figures: scripts/generate_figures.py).")
