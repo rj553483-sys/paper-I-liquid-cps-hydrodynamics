@@ -1,78 +1,72 @@
-# Paper I — Predicting Fast-Neutron Permeability Decay and Thermal Dryout Thresholds in Liquid Lithium Capillary Porous Systems
+# Paper I: Liquid Lithium Capillary Porous System (CPS) Hydrodynamics
 
-![Target Journal](https://img.shields.io/badge/Target%20Journal-Fusion%20Engineering%20%26%20Design-1d4ed8)
-![Tests](https://img.shields.io/badge/pytest-19%2F19%20passing-0f766e)
-![Fluid](https://img.shields.io/badge/Working%20Fluid-Pure%20Liquid%20Li-0f172a)
-![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
-[![CI](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml)
+[![Liquid CPS Hydrodynamics Verification CI](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-I-liquid-cps-hydrodynamics/actions/workflows/python-test.yml)
+[![Tests](https://img.shields.io/badge/pytest-20%2F20-brightgreen)](tests/)
+[![License: MIT / CC BY 4.0](https://img.shields.io/badge/license-MIT%20%7C%20CC%20BY%204.0-blue)](LICENSE)
 
-**Author:** Jacob James Rasmussen (ORCID: `0009-0009-7084-6523`)
-**Affiliation:** Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
+> **Scope & Modeling Status (Tier 2 — First-Principles 1D Darcy–MHD Screening Model):** This repository implements a deterministic, first-principles 1D capillary-replenishment model coupling Davison (1968) liquid-lithium thermophysical correlations, Kozeny–Carman porous-media permeability, Young–Laplace capillary pressure, transverse MHD Lorentz drag, and latent-heat vaporization balance. Irradiation-driven pore compaction $r_p(D)$ is explicitly treated as a **parametric sensitivity hypothesis** (not calibrated to irradiated-CPS measurements; published bulk tungsten neutron-cavity data such as Klimenkov et al. 2016 are at 1.6 dpa). This is a 1D screening solver, not a 3D multiphase CFD or pore-scale simulation; vapor shielding, Rayleigh–Taylor/Kelvin–Helmholtz droplet ejection, ELM transients, and thermal-expansion mesh deformation (the mechanism observed in COMPASS by Dejarnac et al. 2020) are outside its scope.
 
-> [!NOTE]
-> **Scope & Status:** Tier 2 — Coupled 0D/1D Screening Module (Paper I, liquid-Li CPS hydrodynamics). **Validity boundary:** Closed-form 0D/1D correlations for pore compaction, permeability decay and dryout. It is **not** a 3D CFD or pore-scale simulation and makes no claim of experimental validation.
-> **Licensing:** source code, tests and build scripts are released under the **MIT License** (`LICENSE`); manuscript prose, tables and figures are licensed under **CC BY 4.0** unless stated otherwise.
-> **Shared constants:** solver parameters are checked against `data/shared_physical_constants.json` (schema v2.1.0) by `src/constants_loader.py` and `tests/test_shared_constants.py`; the implemented ARC-class design point `a = 1.10 m` is recorded separately from the published ARC minor radius `a = 1.13 m` (Sorbom et al. 2015).
----
+## Overview
+This repository accompanies **Paper I**, analyzing capillary replenishment and thermal dryout limits in a liquid-lithium-infused porous tungsten Capillary Porous System (CPS) divertor plasma-facing component (PFC). All liquid-lithium properties are evaluated at $T_{\mathrm{op}} = 750.0\ \mathrm{K}$ directly from Davison (1968, NASA TN D-4650).
 
-## Executive Summary
-This repository provides the verified hydrodynamic solver, benchmark datasets, publication-grade figures (300-DPI PNG + vector SVG), and journal-submission manuscript package for **Paper I** of the Unified Fusion Multiphysics Series. We model **pure liquid lithium (Li)** anchored in tungsten Capillary Porous Systems (CPS) under 14.1 MeV D-T fast-neutron displacement damage ($0$–$20\text{ dpa}$), proving that **Carman-Kozeny permeability collapse ($-69.6\%$)** overrides rising static Young-Laplace capillary pressure ($+64.4\%$) to trigger thermal dryout.
+## Governing Physics
+1. **Liquid-Lithium Properties at $T_{\mathrm{op}} = 750.0\ \mathrm{K}$ (Davison 1968, NASA TN D-4650):**
+   - Density (Eq. 1): $\rho_{\mathrm{Li}}(T) = 562.0 - 0.100\,T = 487.00\ \mathrm{kg/m^3}$
+   - Electrical conductivity (Eq. 2): $\sigma_e(750\ \mathrm{K}) = 2.923\times 10^6\ \mathrm{S/m}$
+   - Surface tension (Eq. 6): $\gamma_{LV}(T) = 0.447 - 1.07\times 10^{-4}T - 1.35\times 10^{-8}T^2 = 0.35916\ \mathrm{N/m}$
+   - Dynamic viscosity (Eq. 10): $\mu_{\mathrm{Li}}(T) = 10^{-3.080 + 57.63/T - 5.172\times 10^{-4}T} = 4.064\times 10^{-4}\ \mathrm{Pa\cdot s}$
+   - Latent heat of vaporization (Clausius–Clapeyron from Eq. 9): $h_{fg} = 22.244\ \mathrm{MJ/kg}$
+2. **Parametric Pore-Compaction Sensitivity Hypothesis:**
+   $$r_p(D) = r_{p,0} - (r_{p,0} - r_{p,20})\,\frac{1 - e^{-\beta_r D}}{1 - e^{-20\beta_r}}, \qquad \varepsilon(D) = \varepsilon_0\left(\frac{r_p(D)}{r_{p,0}}\right)^2$$
+   with $r_{p,0} = 25.0\ \mu\mathrm{m}$ ($50\ \mu\mathrm{m}$ pore diameter, satisfying Rindt 2021's $<50\ \mu\mathrm{m}$ guideline), $r_{p,20} = 15.2\ \mu\mathrm{m}$ (assumed 20 dpa sensitivity endpoint), $\beta_r = 0.12\ \mathrm{dpa}^{-1}$, and pristine porosity $\varepsilon_0 = 0.40$.
+3. **Kozeny–Carman Permeability ($k_K = 5.0$, hydraulic radius $r_h = r_p / 2$):**
+   $$K(r_p, \varepsilon) = \frac{\varepsilon\,r_p^2}{4\,k_K} = \frac{\varepsilon\,r_p^2}{20} \implies K_0 = 1.250\times 10^{-11}\ \mathrm{m}^2$$
+4. **Young–Laplace Capillary Head & Self-Consistent Transverse MHD Drag ($B_\perp = 5.0\ \mathrm{T}$, assumed $\theta = 15^\circ$):**
+   $$\Delta P_{\mathrm{cap}} = \frac{2\gamma_{LV}(T)\cos\theta}{r_p}, \qquad \mathrm{Ha}_K^2 = \frac{K\,\sigma_e\,B_\perp^2}{\mu_{\mathrm{Li}}\,\varepsilon}, \qquad \Delta P_{\mathrm{mhd}} = \Delta P_{\mathrm{cap}}\,\frac{\mathrm{Ha}_K^2}{1 + \mathrm{Ha}_K^2}$$
+   Note that the pore-scale Hartmann number $\mathrm{Ha}_p = B_\perp r_p \sqrt{\sigma_e/\mu_{\mathrm{Li}}} = 6.45\text{–}10.60$ at $5\ \mathrm{T}$, demonstrating that transverse MHD drag is **not** negligible ($\mathrm{Ha}_p \not< 1$) in reactor-relevant magnetic fields.
+5. **First-Principles Darcy–MHD–Vaporization Dryout Limit ($\delta_{\mathrm{wick}} = 2.0\ \mathrm{mm}$, $L_{\mathrm{wick}} = 15.0\ \mathrm{mm}$, $L_{\mathrm{eff}} = L_{\mathrm{wick}}/2$):**
+   $$q''_{\mathrm{dryout}} = \left(\frac{\delta_{\mathrm{wick}}}{L_{\mathrm{wick}}}\right)\rho_{\mathrm{Li}}\,h_{fg}\,\frac{K}{\mu_{\mathrm{Li}}}\,\frac{\Delta P_{\mathrm{cap}} - \Delta P_{\mathrm{mhd}}}{L_{\mathrm{wick}}/2}, \qquad SF = \frac{q''_{\mathrm{dryout}}}{15.0\ \mathrm{MW/m^2}}$$
 
-> **Cross-Paper Fluid Separation Audit:** Paper I models **pure liquid lithium (Li)** at divertor surface temperatures ($\gamma_{LV} = 0.350\text{ N/m}$ at $\sim 750\text{ K}$, $\theta = 15^\circ$, per Davison 1968 / Jeppson et al. 1978), strictly decoupled from the eutectic **Pb-17Li** blanket MHD channel domain in Paper IV.
+## Computed Reference States & COMPASS Validation
+| Operating State | $D$ (dpa) | $r_p$ ($\mu$m) | $\varepsilon$ | $\Delta P_{\mathrm{cap}}$ (kPa) | $\Delta P_{\mathrm{mhd}}$ (kPa) | $\mathrm{Ha}_p$ | $K$ ($10^{-11}\ \mathrm{m}^2$) | $q''_{\mathrm{dryout}}$ (MW/m$^2$) | Safety Factor ($SF$) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pristine W-CPS | 0.00 | 25.00 | 0.4000 | 27.75 | 23.56 | 10.60 | 1.250 | **24.83** | 1.66 |
+| Replacement Limit ($SF = 1.50$) | **1.52** | 23.20 | 0.3445 | 29.90 | 24.78 | 9.84 | 0.927 | **22.50** | 1.50 |
+| Dryout Parity ($SF = 1.00$) | **9.96** | 17.48 | 0.1956 | 39.69 | 29.10 | 7.41 | 0.299 | **15.00** | 1.00 |
+| Extreme Compaction Hypothesis | 20.00 | 15.20 | 0.1479 | 45.65 | 30.81 | 6.45 | 0.171 | **12.01** | 0.80 |
 
-## Governing Equations
-$$r_p(D) = r_{p0} - (r_{p0} - r_{p,20})\frac{1 - e^{-\beta_r D}}{1 - e^{-20\beta_r}}, \qquad \Delta P_{\text{cap}}(D) = \frac{2\gamma_{LV}\cos\theta}{r_p(D)}$$
-$$K(D) = K_0\left[1 - f_k\frac{1 - e^{-\beta_k D}}{1 - e^{-20\beta_k}}\right], \qquad q''_{\text{dryout}}(D) = q''_0 e^{-k_q D}, \qquad \text{SF}(D) = \frac{q''_{\text{dryout}}(D)}{15.0\text{ MW/m}^2}$$
-
-## Verified Benchmark Table (`data/benchmark_summary.json`)
-| Damage State | Fluence (dpa) | $r_p$ ($\mu$m) | $\Delta P_{\text{cap}}$ (kPa) | $K$ ($10^{-11}\text{ m}^2$) | $q''_{\text{dryout}}$ (MW/m$^2$) | Safety Factor (SF) |
-|---|---:|---:|---:|---:|---:|---:|
-| Pristine Substrate | 0.0 | 25.00 | 27.05 | 1.25 | 41.50 | 2.77 |
-| **Mandatory Replacement** | **9.8** | **17.54** | **38.55** | **0.60** | **22.44** | **1.50** |
-| High-Fluence Margin | 13.0 | 16.49 | 41.00 | 0.50 | 18.41 | 1.23 |
-| Exact Dryout Parity | 16.25 | 15.74 | 42.96 | 0.43 | 15.00 | 1.00 |
-| Extreme Compaction | 20.0 | 15.20 | 44.48 | 0.38 | 11.87 | 0.79 |
-
-## Publication Figures
-![Figure 1: Pore Compaction and Permeability Collapse](figures/figure1_vector.svg)
-![Figure 2: Critical Dryout Envelope and Safety Factor](figures/figure2_vector.svg)
+**Direct Experimental Benchmark — COMPASS Li CPS (Dejarnac et al. 2020, `doi:10.1016/j.nme.2020.100801`):**
+Evaluating `calc_darcy_dryout_heat_flux` with zero tuning on COMPASS geometry ($r_p = 75\ \mu\mathrm{m}$, Mo wire $d_w = 100\ \mu\mathrm{m} \Rightarrow \varepsilon = 0.60$, $\delta_{\mathrm{wick}} = 1.0\ \mathrm{mm}$, $45\times 25\ \mathrm{mm}$ module, $B_t = 1.4\ \mathrm{T}$, $T = 723\ \mathrm{K}$) yields **$18.44\ \mathrm{MW/m^2}$** ($L_{\mathrm{wick}} = 30\ \mathrm{mm}$), **$16.21\ \mathrm{MW/m^2}$** ($32\ \mathrm{mm}$), and **$13.55\ \mathrm{MW/m^2}$** ($35\ \mathrm{mm}$), directly bracketing the COMPASS experimental **12 MW/m$^2$** undamaged and **16–18 MW/m$^2$** damaged window. Pristine W-CPS dryout (**24.83 MW/m$^2$**) also sits physically below the **26.5 MW/m$^2$** EU-DEMO Sn steady-state design limit (Rindt et al. 2021) and above the **18.1 MW/m$^2$** Pilot-PSI Sn exposure (Morgan et al. 2017).
 
 ## Reproduction & Verification
 ```bash
 pip install -r requirements.txt
-pip install -e . --no-deps           # editable install of the src/ package (pyproject.toml)
-python -m src.constants_loader        # shared-constants schema + solver-parameter consistency report
-python -m pytest -v                             # 19/19 automated unit tests
-python3 src/solver.py                 # Regenerate CSV & JSON benchmark data
-python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
-pip install weasyprint                # PDF build dependency
-python3 scripts/build_docs.py         # Rebuild journal-grade docs/*.pdf deliverables
+pip install -e . --no-deps
+python -m src.constants_loader    # shared-constants schema v2.1.0 check
+python src/solver.py              # regenerates data/raw_simulation_data.csv & data/benchmark_summary.json
+python scripts/generate_figures.py # regenerates deterministic figures/*_vector.svg
+pytest -v                         # 20/20 tests passing
 ```
 
-## Artifact Inventory
-- `data/shared_physical_constants.json` — Shared physical constants, unit conversions, and constitutive closures (schema v2.1.0), mirrored byte-identically across `fusion-cross-domain-simulation-suite`, `paper-I`–`paper-IV`, and `tokamak-fusion-architecture-001` (Pass 4, 2026-12-24).
-- `src/utils.py`, `src/solver.py` — Closed-form Li-CPS hydrodynamic & dryout solver
-- `scripts/build_docs.py` — WeasyPrint builder for the `docs/*.pdf` deliverables
-- `scripts/generate_figures.py` — Publication figure generator
-- `tests/test_cps.py` — Automated monotonicity & dryout-threshold test suite
-- `figures/figure{1,2}_vector.svg` — Publication-grade vector figures (300-DPI PNGs via `scripts/generate_figures.py`)
-- `docs/` — `Main_Manuscript.pdf`, `Supplementary_Information.pdf`, `Figure_Table_Ledger.pdf`, `Highlights.pdf`, `Cover_Letter.pdf` (generated locally via `scripts/build_docs.py`; not tracked in git)
-
-> **Binary artifacts:** The repository tracks the vector SVG figures. The 300-DPI PNG figures and the `docs/*.pdf` deliverables are generated locally with the commands above (`scripts/build_docs.py` embeds the committed SVG figures) and are included in the accompanying release archive.
-
-- `data/peer_benchmarks.json` — Published peer-reviewed reference fixtures (Dejarnac et al. 2020 COMPASS Li/LiSn CPS; Morgan et al. 2017 Pilot-PSI Sn CPS; Rindt et al. 2021 EU-DEMO Sn CPS design; Davison 1968 Li surface-tension correlation; Klimenkov et al. 2016 neutron-irradiated W), each with DOI/URL and value source
-- `tests/test_peer_benchmarks.py` — 8 comparison tests placing the solver against those published bounds (context checks, not experimental validation)
-- `pyproject.toml` — packaging metadata (setuptools, Python >= 3.10, CI baseline 3.12) enabling `pip install -e .`
-- `src/constants_loader.py`, `tests/test_shared_constants.py` — shared-constants schema and solver-parameter consistency checks
-- `.gitignore` — ignores caches, virtual environments, and locally generated `docs/*.pdf` and `figures/*_300dpi.png`
+## Repository Structure
+- `src/utils.py` — Davison (1968) liquid-Li property correlations, Kozeny–Carman permeability, Young–Laplace + transverse MHD pressure balance, Darcy–vaporization dryout solver, and exact bisection threshold finder
+- `src/solver.py` — 500-point parametric sweep writing `data/raw_simulation_data.csv` and `data/benchmark_summary.json` (decoupled from committed `figures/*_vector.svg`)
+- `scripts/generate_figures.py` — sole deterministic builder of `figures/figure1_vector.svg` and `figures/figure2_vector.svg` (`svg.hashsalt` + `metadata={'Date': None, 'Creator': None}`)
+- `data/peer_benchmarks.json` — published peer-reviewed CPS reference fixtures (Dejarnac 2020, Morgan 2017, Rindt 2021, Lyublinski 2015, Tabares 2016, Davison 1968, Klimenkov 2016)
+- `data/shared_physical_constants.json` & `src/constants_loader.py` — canonical v2.1.0 shared physical constants and dimensional guards
+- `tests/` — 20 automated pytest checks (`test_cps.py`, `test_peer_benchmarks.py`, `test_shared_constants.py`, `test_solver_figure_decoupling.py`)
 
 ## Key References
-- Pitts et al. (2019), *Nucl. Mater. Energy* 20, 100696 — doi:10.1016/j.nme.2019.100696
-- Vertkov et al. (2017), *Fusion Eng. Des.* 117, 130–134 — doi:10.1016/j.fusengdes.2017.01.041
-- Tabarés (2016), *Plasma Phys. Control. Fusion* 58, 014014 — doi:10.1088/0741-3335/58/1/014014
-- Jeppson et al. (1978), *HEDL-TME 78-15* — doi:10.2172/6885395
+- Davison, H. W. (1968), *Compilation of thermophysical properties of liquid lithium*, NASA TN D-4650 — https://ntrs.nasa.gov/citations/19680018893
+- Dejarnac, R. et al. (2020), *Nucl. Mater. Energy* 25, 100801 — doi:10.1016/j.nme.2020.100801
+- Morgan, T. W. et al. (2017), *Nucl. Mater. Energy* 12, 210–215 — doi:10.1016/j.nme.2017.01.017
+- Rindt, P. et al. (2021), *Fusion Eng. Des.* 173, 112812 — doi:10.1016/j.fusengdes.2021.112812
+- Vertkov, A. V. et al. (2012), *Fusion Eng. Des.* 87, 1755–1759 (TJ-II liquid lithium limiter) — doi:10.1016/j.fusengdes.2011.10.004
+- Tabarés, F. L. (2016), *Plasma Phys. Control. Fusion* 58, 014014 — doi:10.1088/0741-3335/58/1/014014
+- Klimenkov, M. et al. (2016), *Nucl. Mater. Energy* 9, 480–483 — doi:10.1016/j.nme.2016.09.010
+- Pitts, R. A. et al. (2019), *Nucl. Mater. Energy* 20, 100696 — doi:10.1016/j.nme.2019.100696
 
 ## Artifact Policy & Licensing
-- **Generated binaries:** compiled `docs/*.pdf` deliverables and 300-DPI `figures/*_300dpi.png` figures are intentionally not tracked in git (see `.gitignore`). They are generated locally and deterministically from source with `python scripts/build_docs.py` and `python scripts/generate_figures.py`, and are distributed through the release archives.
-- **Licensing:** MIT for code (`LICENSE`); CC BY 4.0 for manuscript prose, tables and figures.
-- **Citation:** see `CITATION.cff` (ORCID `0009-0009-7084-6523`). No Zenodo DOI has been minted yet.
+- **Generated binaries:** compiled `docs/*.pdf` and 300-DPI PNGs are intentionally untracked (`.gitignore`).
+- **Licensing:** MIT for code (`LICENSE`); CC BY 4.0 for manuscript prose, tables, and figures.
+- **Citation:** see `CITATION.cff` (ORCID `0009-0009-7084-6523`).

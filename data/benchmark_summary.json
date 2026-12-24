@@ -1,34 +1,78 @@
 {
+    "model_basis": "First-principles Darcy capillary-replenishment + MHD Lorentz drag + latent-heat vaporization balance using Davison (1968) NASA TN D-4650 Li properties and Kozeny-Carman permeability; r_p(D) is an explicit parametric sensitivity hypothesis.",
+    "operating_conditions": {
+        "T_op_K": 750.0,
+        "rho_Li_kg_m3": 487.0,
+        "mu_Li_mPa_s": 0.4064,
+        "gamma_LV_N_m": 0.35916,
+        "sigma_e_Li_MS_m": 2.923,
+        "h_fg_Li_MJ_kg": 22.244,
+        "r_p0_um": 25.0,
+        "r_p_20_hypothesis_um": 15.2,
+        "eps_0": 0.4,
+        "kozeny_carman_k": 5.0,
+        "theta_deg_assumed": 15.0,
+        "delta_wick_mm": 2.0,
+        "L_wick_mm": 15.0,
+        "B_perp_T": 5.0,
+        "q_baseline_MW_m2": 15.0
+    },
     "pristine_0_dpa": {
         "dpa": 0.0,
         "pore_radius_um": 25.0,
-        "capillary_pressure_kPa": 27.05,
+        "porosity": 0.4,
+        "capillary_pressure_kPa": 27.75,
+        "mhd_pressure_drop_kPa": 23.56,
+        "pore_hartmann_number": 10.6,
         "permeability_1e11_m2": 1.25,
-        "dryout_heat_flux_MW_m2": 41.5,
-        "safety_factor": 2.77
+        "dryout_heat_flux_MW_m2": 24.83,
+        "safety_factor": 1.66
     },
-    "replacement_limit_9_8_dpa": {
-        "dpa": 9.8,
-        "pore_radius_um": 17.54,
-        "capillary_pressure_kPa": 38.55,
-        "permeability_1e11_m2": 0.6,
-        "dryout_heat_flux_MW_m2": 22.44,
+    "replacement_limit_sf_1_50": {
+        "dpa": 1.521,
+        "pore_radius_um": 23.2,
+        "porosity": 0.3445,
+        "capillary_pressure_kPa": 29.9,
+        "mhd_pressure_drop_kPa": 24.78,
+        "pore_hartmann_number": 9.84,
+        "permeability_1e11_m2": 0.927,
+        "dryout_heat_flux_MW_m2": 22.5,
         "safety_factor": 1.5
     },
-    "dryout_parity_limit_13_0_dpa": {
-        "dpa": 13.0,
-        "pore_radius_um": 16.49,
-        "capillary_pressure_kPa": 41.0,
-        "permeability_1e11_m2": 0.5,
-        "dryout_heat_flux_MW_m2": 18.41,
-        "safety_factor": 1.23
+    "dryout_parity_limit_sf_1_00": {
+        "dpa": 9.962,
+        "pore_radius_um": 17.48,
+        "porosity": 0.1956,
+        "capillary_pressure_kPa": 39.69,
+        "mhd_pressure_drop_kPa": 29.1,
+        "pore_hartmann_number": 7.41,
+        "permeability_1e11_m2": 0.299,
+        "dryout_heat_flux_MW_m2": 15.0,
+        "safety_factor": 1.0
     },
     "extreme_damage_20_0_dpa": {
         "dpa": 20.0,
         "pore_radius_um": 15.2,
-        "capillary_pressure_kPa": 44.48,
-        "permeability_1e11_m2": 0.38,
-        "dryout_heat_flux_MW_m2": 11.87,
-        "safety_factor": 0.79
+        "porosity": 0.1479,
+        "capillary_pressure_kPa": 45.65,
+        "mhd_pressure_drop_kPa": 30.81,
+        "pore_hartmann_number": 6.45,
+        "permeability_1e11_m2": 0.171,
+        "dryout_heat_flux_MW_m2": 12.01,
+        "safety_factor": 0.8
+    },
+    "compass_li_cps_validation": {
+        "source": "Dejarnac et al. (2020), Nucl. Mater. Energy 25, 100801, doi:10.1016/j.nme.2020.100801",
+        "geometry": "r_p=75 um, d_w=100 um (eps=0.60), delta_wick=1.0 mm, module 45x25 mm, B_t=1.4 T, T=723 K",
+        "experimental_undamaged_MW_m2": 12.0,
+        "experimental_damaged_range_MW_m2": [
+            16.0,
+            18.0
+        ],
+        "darcy_mhd_predictions": {
+            "L_wick_30mm_MW_m2": 18.44,
+            "L_wick_32mm_MW_m2": 16.21,
+            "L_wick_35mm_MW_m2": 13.55
+        }
     }
 }

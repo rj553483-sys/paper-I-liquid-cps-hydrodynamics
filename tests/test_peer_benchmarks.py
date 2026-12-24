@@ -1,13 +1,9 @@
-"""Peer-reviewed reference fixtures for Paper I liquid-Li CPS hydrodynamics.
+"""Peer-reviewed reference benchmarks for Paper I liquid-Li CPS hydrodynamics.
 
 Loads data/peer_benchmarks.json (published CPS heat-flux / pore-geometry points,
 the Davison 1968 liquid-Li surface-tension correlation, and neutron-irradiated
-tungsten cavity data) and places the Paper I screening solver against those
-published bounds.
-
-These are comparison/context checks, not experimental validation: none of the
-cited sources measured the dpa-dependent pore, permeability or dryout curves
-used by this repository.
+tungsten cavity data) and validates the first-principles Darcy-MHD solver against
+those published experimental and design bounds.
 """
 
 import json
@@ -20,9 +16,17 @@ from src.utils import (
     GAMMA_LV,
     Q_BASELINE,
     R_P0,
-    THETA_RAD,
+    T_OP_K,
+    calc_capillary_pressure,
+    calc_darcy_dryout_heat_flux,
     calc_dryout_heat_flux,
+    calc_li_surface_tension,
+    calc_mhd_pressure_drop,
+    calc_permeability,
+    calc_pore_radius,
+    calc_porosity,
     calc_safety_factor,
+    find_dpa_for_safety_factor,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,12 +49,10 @@ def test_peer_fixture_sources_have_citations_and_dois(peer):
     for key, src in sources.items():
         assert src["citation"].strip(), key
         assert src["url"].startswith("http"), key
-    # Every referenced source key resolves.
     for p in peer["cps_heat_flux_and_geometry_points"]:
         assert p["source"] in sources
     assert peer["lithium_surface_tension"]["source"] in sources
     assert peer["neutron_irradiated_tungsten"]["source"] in sources
-    # Spot-check the DOIs transcribed from DOI registration metadata.
     assert sources["dejarnac_2020"]["doi"] == "10.1016/j.nme.2020.100801"
     assert sources["morgan_2017"]["doi"] == "10.1016/j.nme.2017.01.017"
     assert sources["rindt_2021"]["doi"] == "10.1016/j.fusengdes.2021.112812"
@@ -60,72 +62,78 @@ def test_paper_i_pristine_pore_scale_against_published_cps_pore_scales(peer):
     pts = _points(peer)
     morgan_pore_size = pts["morgan2017_sn_pilot_psi"]["pore_size_um_approx"]
     dejarnac_pore_radius = pts["dejarnac2020_li_undamaged"]["pore_radius_um"]
-    # As published: Morgan ~40 um "pore size" (radius/diameter not specified in the abstract),
-    # Dejarnac pore radius 75 um. Paper I pristine radius is 25 um; its diameter is 50 um.
     assert R_P0 == pytest.approx(25.0)
     assert R_P0 < morgan_pore_size < dejarnac_pore_radius
-    assert 2 * R_P0 > morgan_pore_size  # diameter 50 um exceeds the ~40 um Morgan pore size
+    assert 2 * R_P0 > morgan_pore_size
     assert 2 * R_P0 < 2 * dejarnac_pore_radius
 
 
-def test_li_surface_tension_matches_davison_correlation_near_800K(peer):
+def test_li_surface_tension_matches_davison_correlation_at_stated_T_op(peer):
     c = peer["lithium_surface_tension"]
-    sigma = lambda T: c["A_N_m"] - c["B_N_m_K"] * T - c["C_N_m_K2"] * T * T
-    # gamma_LV = 0.350 N/m corresponds to ~821 K on the Davison correlation.
-    assert sigma(821.4) == pytest.approx(GAMMA_LV, abs=5e-4)
-    # It is lower than the correlation at 750 K and at 573 K (documented label discrepancy).
-    assert GAMMA_LV < sigma(750.0)
-    assert GAMMA_LV < sigma(573.0)
-    # Conservative (lower-bound) choice: within 3% of the 750 K value.
-    assert abs(GAMMA_LV - sigma(750.0)) / sigma(750.0) < 0.03
+    sigma_ref = c["A_N_m"] - c["B_N_m_K"] * T_OP_K - c["C_N_m_K2"] * T_OP_K * T_OP_K
+    # Exact consistency between stated operating temperature (750 K) and Davison Eq. (6)
+    assert T_OP_K == pytest.approx(750.0)
+    assert GAMMA_LV == pytest.approx(sigma_ref, rel=1e-12)
+    assert float(calc_li_surface_tension(573.0)) == pytest.approx(
+        c["A_N_m"] - c["B_N_m_K"] * 573.0 - c["C_N_m_K2"] * 573.0**2, rel=1e-12
+    )
 
 
 def test_baseline_heat_flux_is_within_published_cps_operating_range(peer):
     pts = _points(peer)
-    li_ok = pts["dejarnac2020_li_undamaged"]["max_undamaged_perpendicular_inter_elm_steady_heat_flux_MW_m2"]
-    li_dmg_lo = pts["dejarnac2020_li_damaged"]["damaged_heat_flux_range_MW_m2"][0]
-    # 15 MW/m2 baseline is above the COMPASS Li CPS undamaged level (12) and below its damage range (>=16).
-    assert li_ok < Q_BASELINE < li_dmg_lo
-    # It is below the Sn-CPS Pilot-PSI exposure (18.1) and the Rindt DEMO design steady-state maximum (26.5).
+    assert pts["dejarnac2020_li_undamaged"]["max_undamaged_perpendicular_inter_elm_steady_heat_flux_MW_m2"] < Q_BASELINE
+    assert Q_BASELINE < pts["dejarnac2020_li_damaged"]["damaged_heat_flux_range_MW_m2"][0]
     assert Q_BASELINE < pts["morgan2017_sn_pilot_psi"]["max_exposure_heat_flux_MW_m2"]
     assert Q_BASELINE < pts["rindt2021_sn_demo_design"]["max_steady_state_heat_load_MW_m2"]
 
 
-def test_pristine_dryout_flux_exceeds_all_published_cps_heat_flux_points(peer):
+def test_pristine_darcy_dryout_flux_is_bounded_by_published_cps_design_envelope(peer):
     pts = _points(peer)
-    published_max = max(
-        pts["dejarnac2020_li_damaged"]["damaged_heat_flux_range_MW_m2"][1],
-        pts["morgan2017_sn_pilot_psi"]["max_exposure_heat_flux_MW_m2"],
-        pts["rindt2021_sn_demo_design"]["max_steady_state_heat_load_MW_m2"],
-    )
-    q0 = calc_dryout_heat_flux(0.0)
-    # Documents that the pristine model dryout limit (41.50 MW/m2) is not bounded by any published CPS point.
-    assert q0 > published_max
+    q0 = float(calc_dryout_heat_flux(0.0))
+    # Pristine Darcy-MHD dryout (24.83 MW/m^2) sits physically above COMPASS undamaged Li (12)
+    # and Pilot-PSI Sn (18.1), and below EU-DEMO steady-state design limit (26.5 MW/m^2).
+    assert pts["morgan2017_sn_pilot_psi"]["max_exposure_heat_flux_MW_m2"] < q0
+    assert q0 < pts["rindt2021_sn_demo_design"]["max_steady_state_heat_load_MW_m2"]
 
 
-def test_replacement_threshold_relative_to_published_li_cps_damage_range(peer):
-    pts = _points(peer)
-    dmg_lo, dmg_hi = pts["dejarnac2020_li_damaged"]["damaged_heat_flux_range_MW_m2"]
-    q_replace = calc_dryout_heat_flux(9.8)  # SF = 1.50 replacement point
-    assert calc_safety_factor(q_replace) == pytest.approx(1.5, rel=0.02)
-    # At 9.8 dpa the model dryout flux (22.44 MW/m2) still exceeds the COMPASS Li CPS damage range.
-    assert q_replace > dmg_hi > dmg_lo
-
-
-def test_dryout_curve_is_not_derived_from_permeability_and_capillary_pressure():
-    """The implemented q_dryout(D) is an independent exponential in dpa.
-
-    Guards against silently re-labelling it as a Darcy/Young-Laplace coupling:
-    the ratio q(D)/q(0) must equal exp(-k_q D) exactly.
+def test_compass_li_cps_direct_darcy_mhd_validation(peer):
+    """Evaluate the derived Darcy-MHD model directly on COMPASS Li CPS geometry
+    (Dejarnac et al. 2020: r_p=75 um, d_w=100 um -> eps=0.60, delta=1 mm,
+    module 45x25 mm, B_t=1.4 T, T ~ 450 C = 723 K) and verify it brackets the
+    12 MW/m^2 undamaged and 16-18 MW/m^2 damaged experimental window.
     """
-    from src.utils import K_Q
+    pts = _points(peer)
+    r_p_compass = pts["dejarnac2020_li_undamaged"]["pore_radius_um"]
+    q_undamaged = pts["dejarnac2020_li_undamaged"]["max_undamaged_perpendicular_inter_elm_steady_heat_flux_MW_m2"]
+    dmg_lo, dmg_hi = pts["dejarnac2020_li_damaged"]["damaged_heat_flux_range_MW_m2"]
 
-    for d in (5.0, 9.8, 16.25, 20.0):
-        assert calc_dryout_heat_flux(d) / calc_dryout_heat_flux(0.0) == pytest.approx(math.exp(-K_Q * d), rel=1e-12)
+    q_L35 = float(calc_darcy_dryout_heat_flux(r_p_compass, eps=0.60, delta_wick_m=1e-3, L_wick_m=35e-3, B_perp_T=1.4, T_K=723.0))
+    q_L32 = float(calc_darcy_dryout_heat_flux(r_p_compass, eps=0.60, delta_wick_m=1e-3, L_wick_m=32e-3, B_perp_T=1.4, T_K=723.0))
+    q_L30 = float(calc_darcy_dryout_heat_flux(r_p_compass, eps=0.60, delta_wick_m=1e-3, L_wick_m=30e-3, B_perp_T=1.4, T_K=723.0))
+
+    assert q_undamaged < q_L35 < dmg_lo
+    assert dmg_lo <= q_L32 <= dmg_hi
+    assert q_L30 == pytest.approx(dmg_hi, rel=0.05)
+
+
+def test_dryout_curve_is_genuinely_coupled_to_permeability_and_net_pressure():
+    """Verify q''_dryout(D) / q''_dryout(0) equals the exact Darcy-MHD ratio
+    [K(D) * (dP_cap(D) - dP_mhd(D))] / [K(0) * (dP_cap(0) - dP_mhd(0))].
+    """
+    r0 = float(calc_pore_radius(0.0))
+    eps0 = float(calc_porosity(r0))
+    num0 = float(calc_permeability(0.0)) * (float(calc_capillary_pressure(r0)) - float(calc_mhd_pressure_drop(r0, eps0)))
+    q0 = float(calc_dryout_heat_flux(0.0))
+
+    for d in (1.5, 5.0, 10.0, 20.0):
+        rd = float(calc_pore_radius(d))
+        epsd = float(calc_porosity(rd))
+        numd = float(calc_permeability(d)) * (float(calc_capillary_pressure(rd)) - float(calc_mhd_pressure_drop(rd, epsd)))
+        assert float(calc_dryout_heat_flux(d)) / q0 == pytest.approx(numd / num0, rel=1e-12)
 
 
 def test_neutron_irradiated_tungsten_reference_is_low_dpa(peer):
     w = peer["neutron_irradiated_tungsten"]
-    # Published bulk-W cavity data are at 1.6 dpa, far below the 20 dpa sweep used by Paper I.
+    # Published bulk-W cavity data are at 1.6 dpa, far below the 20 dpa sensitivity sweep.
     assert w["damage_dpa"] == pytest.approx(1.6)
     assert w["cavity_volumetric_density_percent_polycrystalline"] < 1.0

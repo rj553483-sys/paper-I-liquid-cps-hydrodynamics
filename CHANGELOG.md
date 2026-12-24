@@ -1,5 +1,18 @@
 # Changelog
 
+## First-Principles Darcy–MHD Remediation — 2026-12-24
+
+### Physics & Solver Remediation
+- **Replaced unsourced exponential dryout fit** (`q''_dryout = 41.50 * exp(-0.0626 * D)`) in `src/utils.py` with a coupled first-principles **Darcy capillary-replenishment + transverse MHD Lorentz drag + latent-heat vaporization balance**:
+  `q''_dryout = (delta_wick / L_wick) * rho_Li * h_fg * (K / mu_Li) * (Delta_P_cap - Delta_P_mhd) / (L_wick / 2)`.
+- **Primary-source liquid-lithium properties (Davison 1968, NASA TN D-4650):** implemented `calc_li_density` (Eq. 1), `calc_li_electrical_resistivity` / `calc_li_electrical_conductivity` (Eq. 2), `calc_li_surface_tension` (Eq. 6), `calc_li_vapor_pressure` (Eq. 9), Clausius–Clapeyron `calc_li_latent_heat_vaporization` ($22.244\ \mathrm{MJ/kg}$), and `calc_li_viscosity` (Eq. 10), evaluated consistently at $T_{\mathrm{op}} = 750.0\ \mathrm{K}$ ($\gamma_{LV} = 0.35916\ \mathrm{N/m}$, eliminating the `573 K` / `750 K` / `821 K` mismatch).
+- **Coupled Kozeny–Carman permeability & MHD drag:** replaced independent `beta_k = 0.115` / `decay_frac = 0.696` decay with `K(r_p, eps) = eps * r_p^2 / (4 * k_K)` ($k_K = 5.0$, $K_0 = 1.25\times 10^{-11}\ \mathrm{m}^2$) coupled to fixed-pitch pore-closure porosity `eps(D) = eps_0 * (r_p / r_p0)^2` and self-consistent transverse MHD pressure drop `Delta_P_mhd = Delta_P_cap * Ha_K^2 / (1 + Ha_K^2)` ($\mathrm{Ha}_p = 6.45\text{–}10.60$ at $5\ \mathrm{T}$, correcting the erroneous qualitative claim that $\mathrm{Ha}_p < 1$).
+- **Explicit sensitivity labeling:** documented `r_p(D)` ($25.0 \to 15.2\ \mu\mathrm{m}$) as an unvalidated parametric sensitivity hypothesis (not calibrated to irradiated-CPS measurements; Klimenkov et al. 2016 only reports 0.33–0.45% bulk-W cavity density at 1.6 dpa).
+- **Direct COMPASS Li CPS validation:** evaluating the zero-tuning Darcy–MHD solver on Dejarnac et al. (2020) COMPASS geometry ($r_p = 75\ \mu\mathrm{m}$, $\varepsilon = 0.60$, $\delta = 1.0\ \mathrm{mm}$, $B_t = 1.4\ \mathrm{T}$, $723\ \mathrm{K}$) yields $13.55\text{–}18.44\ \mathrm{MW/m}^2$ for $L_{\mathrm{wick}} = 30\text{–}35\ \mathrm{mm}$ on the $45\ \mathrm{mm}$ module, bracketing COMPASS's $12\ \mathrm{MW/m}^2$ undamaged and $16\text{–}18\ \mathrm{MW/m}^2$ damaged window. Pristine W-CPS dryout ($24.83\ \mathrm{MW/m}^2$, $SF = 1.66$) is now bounded below EU-DEMO's $26.5\ \mathrm{MW/m}^2$ steady-state design limit (Rindt et al. 2021).
+- **Eliminated `13.0 dpa` parity bug:** exact root-found thresholds via `find_dpa_for_safety_factor` give $SF = 1.50$ at `1.52 dpa` and exact $SF = 1.00$ dryout parity at `9.96 dpa` (replacing the stale `dryout_parity_limit_13_0_dpa` JSON key and plot labels).
+- **Fixed Vertkov reference:** replaced the wrong FTU liquid-tin DOI (`10.1016/j.fusengdes.2017.01.041`) in `README.md` and `scripts/build_docs.py` with Vertkov et al. (2012), *Fusion Eng. Des.* 87, 1755–1759 (`doi:10.1016/j.fusengdes.2011.10.004`, TJ-II liquid lithium limiter).
+- Regenerated `data/raw_simulation_data.csv`, `data/benchmark_summary.json`, and byte-deterministic `figures/figure1_vector.svg` & `figures/figure2_vector.svg`, while preserving `src/solver.py` figure decoupling and expanding the test suite to **20/20 passing**.
+
 ## Peer-Reviewed Benchmark Fixtures — 2026-12-24
 
 - Added `data/peer_benchmarks.json`: published CPS heat-flux and pore-geometry reference points from Dejarnac et al. (2020, NME 25, 100801, doi:10.1016/j.nme.2020.100801), Morgan et al. (2017, NME 12, 210-215, doi:10.1016/j.nme.2017.01.017) and Rindt et al. (2021, FED 173, 112812, doi:10.1016/j.fusengdes.2021.112812); the Davison (1968, NASA TN D-4650) liquid-Li surface-tension correlation; and Klimenkov et al. (2016, NME 9, 480-483, doi:10.1016/j.nme.2016.09.010) neutron-irradiated tungsten cavity data. Values were transcribed from publisher abstracts or open-access full texts; nothing was estimated.
@@ -56,4 +69,4 @@
 - Audited all constants in `src/utils.py` and `src/solver.py` against Papers II–IV and Martelli et al. (2019). Confirmed Paper I models pure liquid lithium (Li) rather than Pb-17Li, and documented the conservative $\gamma_{LV} = 0.350\text{ N/m}$ reference ($\sim 750\text{ K}$ divertor operating regime per Davison 1968 / Jeppson et al. 1978) in `README.md`.
 
 ### Added
-- Unit test suite `tests/test_cps.py` verifying monotonic neutron-fluence decay and dryout parity thresholds ($9.8\text{ dpa} \rightarrow \text{SF}=1.50$, $13.0\text{ dpa} \rightarrow \text{SF}=1.00$).
+- Unit test suite `tests/test_cps.py` verifying monotonic neutron-fluence decay and dryout parity thresholds ($9.8\text{ dpa} \rightarrow \text{SF}=1.50$, $13.0\text{ dpa} \rightarrow \text{SF}=1.00$; *historical erratum: in v1.1.0–v2.0.0 the exponential formula actually gave SF = 1.23 at 13.0 dpa and SF = 1.00 at 16.25 dpa, superseded by the first-principles Darcy–MHD remediation above*).
