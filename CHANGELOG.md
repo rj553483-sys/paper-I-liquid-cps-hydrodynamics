@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.1.1 — 2026-12-24 (Batch 2 checklist)
+
+- Aligned Section 3 table headers and numeric columns, restored the SF column that overflowed when headers were set not to wrap, and kept wick-notation subscripts. Added REPRODUCIBILITY.md, LICENSE-CC-BY-4.0.txt, and a README Scope & Limitations box.
+
+
 ## First-Principles Darcy–MHD Remediation — 2026-12-24
 
 ### Physics & Solver Remediation

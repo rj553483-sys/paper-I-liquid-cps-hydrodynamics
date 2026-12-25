@@ -157,6 +157,11 @@ td {
   vertical-align: top;
 }
 tr:nth-child(even) td { background: #f8fafc; }
+table.results th, table.results td { text-align: center; vertical-align: middle; padding: 4.5pt 4pt; }
+table.results th { white-space: nowrap; font-size: 7.2pt; padding: 4.5pt 3pt; }
+table.results td { font-size: 7.8pt; padding: 4.5pt 3pt; }
+table.results td:first-child, table.results th:first-child { text-align: left; white-space: normal; }
+table.results sup { font-size: 0.72em; }
 .fig-box {
   margin: 10pt 0 12pt 0;
   text-align: center;
@@ -290,7 +295,7 @@ p1_main = f"""
 <div class="eq-block"><div class="eq-math">q&Prime;<sub>dryout</sub> = (&delta;<sub>wick</sub> / L<sub>wick</sub>) &middot; &rho;<sub>Li</sub> h<sub>fg</sub> (K / &mu;<sub>Li</sub>) (&Delta;P<sub>cap</sub> &minus; &Delta;P<sub>mhd</sub>) / L<sub>eff</sub>, &nbsp;&nbsp;&nbsp; L<sub>eff</sub> = L<sub>wick</sub> / 2, &nbsp;&nbsp;&nbsp; SF = q&Prime;<sub>dryout</sub> / q&Prime;<sub>base</sub></div><div class="eq-num">(4)</div></div>
 
 <h2>3. Computed Benchmark Results &amp; Peer Validation</h2>
-<table>
+<table class="results">
   <thead><tr><th>Operating State</th><th>Fluence (dpa)</th><th>r<sub>p</sub> (&mu;m)</th><th>&varepsilon;</th><th>&Delta;P<sub>cap</sub> (kPa)</th><th>&Delta;P<sub>mhd</sub> (kPa)</th><th>Ha<sub>p</sub></th><th>K (10<sup>&minus;11</sup> m<sup>2</sup>)</th><th>q&Prime;<sub>dryout</sub> (MW/m<sup>2</sup>)</th><th>SF</th></tr></thead>
   <tbody>
     <tr><td>Pristine W-CPS</td><td>0.00</td><td>25.00</td><td>0.4000</td><td>27.75</td><td>23.56</td><td>10.60</td><td>1.250</td><td><strong>24.83</strong></td><td>1.66</td></tr>
